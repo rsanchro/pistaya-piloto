@@ -515,16 +515,17 @@ function openMatchDetail(matchId) {
   const m = state.matches.find(x => x.id === matchId);
   simulateOrgMode = m ? !!m.isUserOrganizer : false;
 
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-detalle').classList.add('active');
-  document.getElementById('bottom-nav').style.display = 'none';
   renderDetail();
+  requestAnimationFrame(() => {
+    document.getElementById('screen-detalle').classList.add('open');
+  });
 }
 
 function closeMatchDetail() {
+  document.getElementById('screen-detalle').classList.remove('open');
   currentMatchId = null;
-  document.getElementById('bottom-nav').style.display = 'grid';
-  switchTab(currentTab);
+  if (currentTab === 'partidos') renderPartidos();
+  if (currentTab === 'mis-partidos') renderMisPartidos();
 }
 
 function renderMiniMapSvg(venue) {
@@ -703,9 +704,13 @@ function renderDetail() {
     </div>
   `;
 
-  document.getElementById('btn-toggle-map').addEventListener('click', () => {
+  document.getElementById('btn-toggle-map').addEventListener('click', (e) => {
     mapExpanded = !mapExpanded;
-    renderDetail();
+    const btn = e.currentTarget;
+    const drawer = document.getElementById('map-drawer');
+    btn.classList.toggle('open', mapExpanded);
+    btn.textContent = mapExpanded ? 'Ocultar mapa ▴' : 'Ver mapa ▾';
+    if (drawer) drawer.classList.toggle('open', mapExpanded);
   });
 
   document.getElementById('btn-toggle-role').addEventListener('click', () => {
