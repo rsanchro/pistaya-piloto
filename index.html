@@ -3,487 +3,209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PistaYa · Comparador de 6 Pilotos Android</title>
+  <title>PistaYa · 6 Diseños y Arquitecturas Diferentes</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #F1F5F9;
-      color: #0F172A;
-      min-height: 100vh;
-      padding: 28px 16px 48px;
+      background: #F1F5F9; color: #0F172A; min-height: 100vh; padding: 28px 16px 48px;
     }
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-    .hero {
-      text-align: center;
-      margin-bottom: 32px;
-    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .hero { text-align: center; margin-bottom: 30px; }
     .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #102A43;
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+      display: inline-block; background: #102A43; color: #FFFFFF;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px;
+      padding: 6px 14px; border-radius: 999px; margin-bottom: 12px;
     }
-    .hero h1 {
-      font-size: clamp(26px, 4vw, 36px);
-      font-weight: 800;
-      color: #102A43;
-      letter-spacing: -0.6px;
-      margin-bottom: 10px;
-    }
-    .hero p {
-      font-size: 15px;
-      color: #475569;
-      max-width: 620px;
-      margin: 0 auto;
-      line-height: 1.5;
-    }
+    .hero h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; color: #102A43; margin-bottom: 10px; }
+    .hero p { font-size: 14.5px; color: #475569; max-width: 650px; margin: 0 auto; line-height: 1.5; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-    }
-
-    .pilot-card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 20px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      text-decoration: none;
-      color: inherit;
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px;
+      overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
-    .pilot-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.11);
-      border-color: #94A3B8;
-    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12); border-color: #94A3B8; }
 
-    /* Mini preview visual de cada diseño */
-    .preview-box {
-      height: 162px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-    }
-    .pv-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .pv-pills {
-      display: flex;
-      gap: 5px;
-    }
-    .pv-pill {
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .pv-card {
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 11px;
-    }
-    .pv-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 6px;
-      font-size: 10px;
-      font-weight: 700;
-    }
-    .pv-badge {
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 9.5px;
-      font-weight: 700;
-    }
-
-    /* Preview Theme 1: Cancha Luminosa */
-    .pv-1 { background: #F6F8FB; color: #102A43; border-bottom: 1px solid #E2E8F0; }
-    .pv-1 .pv-pill.a { background: #102A43; color: #fff; }
-    .pv-1 .pv-pill.b { background: #fff; color: #475569; border: 1px solid #CBD5E1; }
-    .pv-1 .pv-card { background: #fff; border: 1px solid #E2E8F0; }
-    .pv-1 .pv-badge { background: #FFEDD5; color: #C2410C; }
-
-    /* Preview Theme 2: Estadio Nocturno */
-    .pv-2 { background: #0B1120; color: #F8FAFC; border-bottom: 1px solid #1E293B; }
-    .pv-2 .pv-pill.a { background: #38BDF8; color: #0B1120; }
-    .pv-2 .pv-pill.b { background: #1E293B; color: #94A3B8; }
-    .pv-2 .pv-card { background: #151F32; border: 1px solid #24324A; border-left: 4px solid #FBBF24; color: #F8FAFC; }
-    .pv-2 .pv-badge { background: rgba(251, 191, 36, 0.16); color: #FBBF24; }
-
-    /* Preview Theme 3: Tierra Batida */
-    .pv-3 { background: #FAF6F0; color: #1E3A5F; border-bottom: 1px solid #E7DFD3; }
-    .pv-3 .pv-pill.a { background: #B45309; color: #fff; }
-    .pv-3 .pv-pill.b { background: #fff; color: #78716C; border: 1px solid #D6CFC3; }
-    .pv-3 .pv-timeline { display: flex; gap: 10px; align-items: stretch; }
-    .pv-3 .pv-time { font-size: 11px; font-weight: 800; color: #B45309; padding-top: 6px; border-right: 2px solid #E7DFD3; padding-right: 8px; }
-    .pv-3 .pv-card { flex: 1; background: #fff; border: 1px solid #E7DFD3; }
-    .pv-3 .pv-bar { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #E2E8F0 50%, #1E3A5F 50%); margin-top: 6px; }
-
-    /* Preview Theme 4: Pista Pro Bento */
-    .pv-4 { background: #F4F5F7; color: #0F172A; border-bottom: 1px solid #D8DEE9; }
-    .pv-4 .pv-pill.a { background: #0F172A; color: #fff; border-radius: 6px; }
-    .pv-4 .pv-pill.b { background: #fff; color: #475569; border: 1px solid #CBD5E1; border-radius: 6px; }
-    .pv-4 .pv-card { background: #fff; border: 1.5px solid #CBD5E1; border-radius: 8px; }
-    .pv-4 .pv-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
-    .pv-4 .pv-cell { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 5px; padding: 3px 6px; font-size: 9.5px; font-weight: 700; color: #2563EB; }
-
-    /* Preview Theme 5: Polideportivo Retro */
-    .pv-5 { background: #FFFDF7; color: #102A43; border-bottom: 2px solid #102A43; }
-    .pv-5 .pv-pill.a { background: #F59E0B; color: #102A43; border: 1.5px solid #102A43; box-shadow: 2px 2px 0 #102A43; }
-    .pv-5 .pv-pill.b { background: #fff; color: #102A43; border: 1.5px solid #102A43; }
-    .pv-5 .pv-card { background: #fff; border: 2px solid #102A43; box-shadow: 3px 3px 0 #102A43; border-radius: 10px; }
-    .pv-5 .pv-badge { background: #FEF3C7; color: #92400E; border: 1px solid #102A43; }
-
-    /* Preview Theme 6: Césped & Aire */
-    .pv-6 { background: #F2F7F4; color: #14532D; border-bottom: 1px solid #D7E7DD; }
-    .pv-6 .pv-pill.a { background: #14532D; color: #fff; }
-    .pv-6 .pv-pill.b { background: #fff; color: #3F6212; border: 1px solid #CBE0D2; }
-    .pv-6 .pv-card { background: #fff; border: 1px solid #D7E7DD; border-radius: 18px; }
-    .pv-6 .pv-badge { background: #DCFCE7; color: #166534; }
-
-    .card-body {
-      padding: 16px 18px 18px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .card-num {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #64748B;
-    }
-    .tag-base {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #E6EDF5;
-      color: #102A43;
-    }
-    .card-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: #0F172A;
-      margin-bottom: 6px;
-    }
-    .card-desc {
-      font-size: 13.5px;
-      color: #475569;
-      line-height: 1.45;
-      margin-bottom: 14px;
-      flex: 1;
-    }
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 12px;
-      border-top: 1px solid #F1F5F9;
-    }
-    .swatches {
-      display: flex;
-      gap: 5px;
-    }
-    .swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(15, 23, 42, 0.15);
-    }
-    .open-cta {
-      font-size: 13px;
-      font-weight: 800;
-      color: #102A43;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .footer-note {
-      text-align: center;
-      margin-top: 32px;
-      font-size: 13px;
-      color: #64748B;
-    }
+    .pv { height: 158px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+    .body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .num { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B; }
+    .arch-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    h2 { font-size: 18px; font-weight: 800; color: #0F172A; margin-bottom: 6px; }
+    .desc { font-size: 13px; color: #475569; line-height: 1.45; margin-bottom: 14px; flex: 1; }
+    .foot { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid #F1F5F9; }
+    .swatches { display: flex; gap: 5px; }
+    .sw { width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid rgba(15,23,42,0.16); }
+    .cta { font-size: 13px; font-weight: 800; color: #102A43; }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="hero">
-      <div class="hero-pill">PISTAYA · 6 DISEÑOS INTERACTIVOS</div>
-      <h1>Elige un piloto para probarlo</h1>
+      <div class="hero-pill">PISTAYA · 6 ARQUITECTURAS INTERACTIVAS</div>
+      <h1>6 diseños realmente diferentes para probar</h1>
       <p>
-        Los 6 pilotos incluyen el flujo completo (deportes, semana y próxima semana, niveles, mapa desplegable, acciones de organizador, Blanco vs Azul Oscuro, lista de espera y chat), cada uno con una propuesta visual y de distribución diferente.
+        Cada piloto cambia la <strong>navegación, disposición, transiciones, componentes y paleta</strong> (mapa vivo con pines, pizarra táctica, bottom sheet, floating dock, filtros plegables o acordeón horario), manteniendo todas las funciones de partidos, lluvia, Blanco vs Azul y chat.
       </p>
     </header>
 
     <main class="grid">
-      <!-- PILOTO 1 -->
-      <a class="pilot-card" href="piloto.html?v=1">
-        <div class="preview-box pv-1">
-          <div class="pv-top">
-            <span>Partidos</span>
-            <div class="pv-pills">
-              <span class="pv-pill a">F. Sala</span>
-              <span class="pv-pill b">Fútbol 7</span>
-              <span class="pv-pill b">Pádel</span>
-            </div>
+      <!-- 1 -->
+      <a class="card" href="piloto-1.html">
+        <div class="pv" style="background:#F6F8FB;border-bottom:1px solid #E2E8F0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:#102A43;font-size:14px;">Partidos</strong>
+            <div style="display:flex;gap:4px;"><span style="background:#102A43;color:#fff;font-size:9.5px;padding:3px 8px;border-radius:99px;font-weight:700;">F. Sala</span><span style="background:#fff;border:1px solid #CBD5E1;font-size:9.5px;padding:3px 8px;border-radius:99px;font-weight:700;">Pádel</span></div>
           </div>
-          <div class="pv-card">
-            <strong>20:30 · Fútbol Sala 5v5 · Parque Oeste</strong>
-            <div class="pv-row">
-              <span class="pv-badge">⚠ Posible lluvia</span>
-              <span>8/10 plazas</span>
-            </div>
+          <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px;font-size:11px;">
+            <strong>20:30 · Parque Oeste</strong>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;"><span style="background:#FFEDD5;color:#C2410C;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:700;">⚠ Posible lluvia</span><strong>8/10</strong></div>
           </div>
+          <div style="height:14px;background:#fff;border-radius:6px;border:1px solid #E2E8F0;"></div>
         </div>
-        <div class="card-body">
-          <div class="card-head">
-            <span class="card-num">Piloto 1</span>
-            <span class="tag-base">Diseño original</span>
-          </div>
-          <h2 class="card-title">Cancha Luminosa</h2>
-          <p class="card-desc">Material 3 limpio y luminoso, tarjetas clásicas agrupadas por hora, azul marino profundo y estados suaves de alta legibilidad.</p>
-          <div class="card-footer">
-            <div class="swatches">
-              <span class="swatch" style="background:#F6F8FB"></span>
-              <span class="swatch" style="background:#102A43"></span>
-              <span class="swatch" style="background:#FFEDD5"></span>
-              <span class="swatch" style="background:#FDE8E8"></span>
-            </div>
-            <span class="open-cta">Abrir piloto →</span>
+        <div class="body">
+          <div class="meta-row"><span class="num">Piloto 1</span><span class="arch-tag" style="background:#E6EDF5;color:#102A43;">Clásico Material 3</span></div>
+          <h2>Cancha Luminosa</h2>
+          <p class="desc">Tu diseño original aprobado: chips de deporte, tira de 7 días, tarjetas por horas, mapa desplegable y barra inferior fija Android.</p>
+          <div class="foot">
+            <div class="swatches"><span class="sw" style="background:#F6F8FB"></span><span class="sw" style="background:#102A43"></span><span class="sw" style="background:#FFEDD5"></span></div>
+            <span class="cta">Abrir piloto →</span>
           </div>
         </div>
       </a>
 
-      <!-- PILOTO 2 -->
-      <a class="pilot-card" href="piloto.html?v=2">
-        <div class="preview-box pv-2">
-          <div class="pv-top">
-            <span>Partidos</span>
-            <div class="pv-pills">
-              <span class="pv-pill a">F. Sala</span>
-              <span class="pv-pill b">Fútbol 7</span>
-              <span class="pv-pill b">Pádel</span>
-            </div>
+      <!-- 2 -->
+      <a class="card" href="piloto-2.html">
+        <div class="pv" style="background:#0B1020;color:#fff;">
+          <div style="background:linear-gradient(135deg,#312E81,#1E1B4B);border:1px solid rgba(129,140,248,0.4);border-radius:12px;padding:9px;font-size:10.5px;">
+            <div style="color:#A5B4FC;font-size:9px;font-weight:800;">DESTACADO HOY · 20:30</div>
+            <strong>Parque Oeste · 8/10 plazas</strong>
           </div>
-          <div class="pv-card">
-            <strong>20:30 · Fútbol Sala 5v5 · Parque Oeste</strong>
-            <div class="pv-row">
-              <span class="pv-badge">⚠ Posible lluvia</span>
-              <span style="color:#94A3B8">8/10 plazas</span>
-            </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+            <div style="background:#262E52;border:1px solid #818CF8;border-radius:8px;padding:5px;text-align:center;font-size:11px;">⚽</div>
+            <div style="background:#131B2E;border-radius:8px;padding:5px;text-align:center;font-size:11px;">🥅</div>
+            <div style="background:#131B2E;border-radius:8px;padding:5px;text-align:center;font-size:11px;">🎾</div>
+            <div style="background:#131B2E;border-radius:8px;padding:5px;text-align:center;font-size:11px;">🏀</div>
           </div>
+          <div style="margin:0 24px;height:18px;background:#172038;border:1px solid #334155;border-radius:99px;"></div>
         </div>
-        <div class="card-body">
-          <div class="card-head">
-            <span class="card-num">Piloto 2</span>
-            <span class="tag-base" style="background:#0F172A;color:#38BDF8;">Dark Mode</span>
-          </div>
-          <h2 class="card-title">Estadio Nocturno</h2>
-          <p class="card-desc">Modo oscuro bajo focos con pizarra profunda, borde lateral luminoso según estado del partido y contraste pensado para consultar de noche.</p>
-          <div class="card-footer">
-            <div class="swatches">
-              <span class="swatch" style="background:#0B1120"></span>
-              <span class="swatch" style="background:#151F32"></span>
-              <span class="swatch" style="background:#38BDF8"></span>
-              <span class="swatch" style="background:#FBBF24"></span>
-            </div>
-            <span class="open-cta">Abrir piloto →</span>
+        <div class="body">
+          <div class="meta-row"><span class="num">Piloto 2</span><span class="arch-tag" style="background:#1E1B4B;color:#C7D2FE;">Floating Dock + Tabs</span></div>
+          <h2>Estadio Nocturno</h2>
+          <p class="desc">Dark mode con tarjeta Hero destacada, cuadrícula de iconos de deporte, <strong>isla flotante inferior</strong> y detalle con <strong>pestañas deslizantes (Equipos | Chat)</strong>.</p>
+          <div class="foot">
+            <div class="swatches"><span class="sw" style="background:#0B1020"></span><span class="sw" style="background:#818CF8"></span><span class="sw" style="background:#FBBF24"></span></div>
+            <span class="cta">Abrir piloto →</span>
           </div>
         </div>
       </a>
 
-      <!-- PILOTO 3 -->
-      <a class="pilot-card" href="piloto.html?v=3">
-        <div class="preview-box pv-3">
-          <div class="pv-top">
-            <span>Partidos</span>
-            <div class="pv-pills">
-              <span class="pv-pill a">F. Sala</span>
-              <span class="pv-pill b">Fútbol 7</span>
+      <!-- 3 -->
+      <a class="card" href="piloto-3.html">
+        <div class="pv" style="background:#FBF6EE;border-bottom:1px solid #E5DAC8;font-family:Georgia,serif;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E5DAC8;padding-bottom:6px;">
+            <strong style="font-size:14px;">Fútbol Sala ▾</strong>
+            <span style="background:#C2410C;color:#fff;font-family:sans-serif;font-size:9.5px;padding:3px 9px;border-radius:99px;font-weight:700;">+ Nuevo</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-family:sans-serif;font-size:10px;font-weight:800;color:#C2410C;">20:30</span>
+            <div style="flex:1;background:#fff;border:1px solid #E5DAC8;border-radius:10px;padding:8px;font-size:10.5px;">
+              <strong>Parque Oeste</strong>
+              <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,#fff 50%,#1E3A5F 50%);border:1px solid #D6C7B2;margin-top:5px;"></div>
             </div>
           </div>
-          <div class="pv-timeline">
-            <div class="pv-time">20:30</div>
-            <div class="pv-card">
-              <strong>Fútbol Sala · Parque Oeste</strong>
-              <div class="pv-bar"></div>
-              <div class="pv-row">
-                <span style="color:#B45309">⚠ Posible lluvia</span>
-                <span>4 vs 4</span>
-              </div>
-            </div>
-          </div>
+          <div style="height:22px;background:#fff;border:1px solid #D6C7B2;border-radius:12px 12px 0 0;margin:0 8px -14px;display:flex;justify-content:center;padding-top:5px;"><span style="width:28px;height:3px;background:#D6C7B2;border-radius:9px;"></span></div>
         </div>
-        <div class="card-body">
-          <div class="card-head">
-            <span class="card-num">Piloto 3</span>
-            <span class="tag-base" style="background:#FEF3C7;color:#92400E;">Timeline</span>
-          </div>
-          <h2 class="card-title">Tierra Batida</h2>
-          <p class="card-desc">Estética club urbano cálido en crema y terracota, con línea temporal horaria a la izquierda y barra visual Blanco vs Azul en cada tarjeta.</p>
-          <div class="card-footer">
-            <div class="swatches">
-              <span class="swatch" style="background:#FAF6F0"></span>
-              <span class="swatch" style="background:#B45309"></span>
-              <span class="swatch" style="background:#1E3A5F"></span>
-              <span class="swatch" style="background:#7C2D12"></span>
-            </div>
-            <span class="open-cta">Abrir piloto →</span>
+        <div class="body">
+          <div class="meta-row"><span class="num">Piloto 3</span><span class="arch-tag" style="background:#FEF3C7;color:#B45309;">Timeline + Bottom Sheet</span></div>
+          <h2>Tierra Batida</h2>
+          <p class="desc">Cabecera editorial limpia con <strong>dropdown de deporte</strong>, agenda agrupada por <strong>Tarde / Noche</strong> y detalle en <strong>Bottom Sheet</strong> que sube desde abajo.</p>
+          <div class="foot">
+            <div class="swatches"><span class="sw" style="background:#FBF6EE"></span><span class="sw" style="background:#C2410C"></span><span class="sw" style="background:#1E3A5F"></span></div>
+            <span class="cta">Abrir piloto →</span>
           </div>
         </div>
       </a>
 
-      <!-- PILOTO 4 -->
-      <a class="pilot-card" href="piloto.html?v=4">
-        <div class="preview-box pv-4">
-          <div class="pv-top">
-            <span style="text-transform:uppercase;letter-spacing:0.6px;font-size:11px;">PISTAYA // PARTIDOS</span>
-            <div class="pv-pills">
-              <span class="pv-pill a">F. SALA</span>
-              <span class="pv-pill b">PÁDEL</span>
-            </div>
-          </div>
-          <div class="pv-card">
-            <strong>20:30 · Parque Oeste (Aire libre)</strong>
-            <div class="pv-bento">
-              <div class="pv-cell">4 BLANCO · 4 AZUL</div>
-              <div class="pv-cell" style="color:#C2410C;">⚠ LLUVIA</div>
-            </div>
+      <!-- 4 -->
+      <a class="card" href="piloto-4.html">
+        <div class="pv" style="background:#E6F2F0;border-bottom:1px solid #CBD5E1;padding:0;">
+          <svg width="100%" height="96" viewBox="0 0 300 96" preserveAspectRatio="xMidYMid slice">
+            <rect width="300" height="96" fill="#E6F2F0"/>
+            <rect x="24" y="18" width="90" height="54" rx="10" fill="#CBE5DD"/>
+            <path d="M0 35 L300 58 M95 0 L75 96 M210 0 L230 96" stroke="#fff" stroke-width="8"/>
+          </svg>
+          <span style="position:absolute;left:28%;top:22%;background:#0F766E;color:#fff;font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:99px;border:2px solid #fff;">19:00</span>
+          <span style="position:absolute;left:56%;top:36%;background:#D97706;color:#fff;font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:99px;border:2px solid #fff;">20:30</span>
+          <div style="background:#fff;border-radius:16px 16px 0 0;padding:10px 14px;margin-top:-12px;font-size:10.5px;display:flex;justify-content:space-between;align-items:center;">
+            <strong>Pistas en tu zona</strong>
+            <span style="color:#0F766E;font-weight:800;">Pizarra táctica →</span>
           </div>
         </div>
-        <div class="card-body">
-          <div class="card-head">
-            <span class="card-num">Piloto 4</span>
-            <span class="tag-base" style="background:#EFF6FF;color:#1D4ED8;">Bento Pro</span>
-          </div>
-          <h2 class="card-title">Pista Pro · Bento</h2>
-          <p class="card-desc">Minimalismo técnico sin sombras con módulos Bento nítidos, grafito + cobalto y cuadrícula de datos clave para escanear partidos en 1 segundo.</p>
-          <div class="card-footer">
-            <div class="swatches">
-              <span class="swatch" style="background:#F4F5F7"></span>
-              <span class="swatch" style="background:#0F172A"></span>
-              <span class="swatch" style="background:#2563EB"></span>
-              <span class="swatch" style="background:#9F1239"></span>
-            </div>
-            <span class="open-cta">Abrir piloto →</span>
+        <div class="body">
+          <div class="meta-row"><span class="num">Piloto 4</span><span class="arch-tag" style="background:#CCFBF1;color:#0F766E;">Mapa Vivo + Pizarra</span></div>
+          <h2>Radar Pista</h2>
+          <p class="desc"><strong>Mapa interactivo arriba</strong> con pines clicables por hora y estado, bandeja inferior y <strong>pizarra táctica de campo verde</strong> para elegir Blanco vs Azul.</p>
+          <div class="foot">
+            <div class="swatches"><span class="sw" style="background:#0F766E"></span><span class="sw" style="background:#4338CA"></span><span class="sw" style="background:#15803D"></span></div>
+            <span class="cta">Abrir piloto →</span>
           </div>
         </div>
       </a>
 
-      <!-- PILOTO 5 -->
-      <a class="pilot-card" href="piloto.html?v=5">
-        <div class="preview-box pv-5">
-          <div class="pv-top">
-            <span>PARTIDOS</span>
-            <div class="pv-pills">
-              <span class="pv-pill a">F. Sala</span>
-              <span class="pv-pill b">Basket</span>
-            </div>
+      <!-- 5 -->
+      <a class="card" href="piloto-5.html">
+        <div class="pv" style="background:#FFFBF2;border-bottom:2px solid #1E293B;padding:0;">
+          <div style="background:#1E293B;color:#FACC15;padding:8px 12px;display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;">
+            <span>PISTAYA · BARRIO</span>
+            <span style="color:#fff;border:1px solid #FACC15;padding:1px 6px;border-radius:5px;font-size:9px;">Filtros ▾</span>
           </div>
-          <div class="pv-card">
-            <strong>20:30 · Fútbol Sala · Parque Oeste</strong>
-            <div class="pv-row">
-              <span class="pv-badge">⚠ Posible lluvia</span>
-              <span>8/10 PLAZAS</span>
-            </div>
+          <div style="margin:10px 14px;background:#fff;border:2px solid #1E293B;border-radius:10px;box-shadow:3px 3px 0 #1E293B;overflow:hidden;">
+            <div style="background:#B45309;color:#fff;padding:4px 8px;font-size:9.5px;font-weight:800;display:flex;justify-content:space-between;"><span>MIÉ 6 · 20:30</span><span>⚠ LLUVIA</span></div>
+            <div style="padding:7px 8px;font-size:10.5px;display:flex;justify-content:space-between;font-weight:900;"><span>4 BLANCO</span><span style="color:#B45309;">VS</span><span>4 AZUL</span></div>
           </div>
         </div>
-        <div class="card-body">
-          <div class="card-head">
-            <span class="card-num">Piloto 5</span>
-            <span class="tag-base" style="background:#FEF3C7;color:#102A43;border:1px solid #102A43;">Retro Tactile</span>
-          </div>
-          <h2 class="card-title">Polideportivo Retro</h2>
-          <p class="card-desc">Estilo cartel de torneo de barrio con bordes definidos, sombras sólidas táctiles, acentos amarillo dorsal y personalidad muy marcada.</p>
-          <div class="card-footer">
-            <div class="swatches">
-              <span class="swatch" style="background:#FFFDF7"></span>
-              <span class="swatch" style="background:#102A43"></span>
-              <span class="swatch" style="background:#F59E0B"></span>
-              <span class="swatch" style="background:#FDE8E8"></span>
-            </div>
-            <span class="open-cta">Abrir piloto →</span>
+        <div class="body">
+          <div class="meta-row"><span class="num">Piloto 5</span><span class="arch-tag" style="background:#FEF3C7;color:#1E293B;border:1px solid #1E293B;">Top Tabs + Pósters</span></div>
+          <h2>Torneo Barrio</h2>
+          <p class="desc"><strong>Sin barra inferior</strong>: pestañas arriba, <strong>filtros ocultos desplegables</strong>, tarjetas grandes estilo cartel de torneo y <strong>chat en drawer flotante</strong>.</p>
+          <div class="foot">
+            <div class="swatches"><span class="sw" style="background:#FFFBF2"></span><span class="sw" style="background:#1E293B"></span><span class="sw" style="background:#FACC15"></span></div>
+            <span class="cta">Abrir piloto →</span>
           </div>
         </div>
       </a>
 
-      <!-- PILOTO 6 -->
-      <a class="pilot-card" href="piloto.html?v=6">
-        <div class="preview-box pv-6">
-          <div class="pv-top">
-            <span>Partidos</span>
-            <div class="pv-pills">
-              <span class="pv-pill a">F. Sala</span>
-              <span class="pv-pill b">Fútbol 7</span>
-              <span class="pv-pill b">Pádel</span>
-            </div>
+      <!-- 6 -->
+      <a class="card" href="piloto-6.html">
+        <div class="pv" style="background:#F6F4FD;border-bottom:1px solid #DDD6FE;padding:0;">
+          <div style="background:linear-gradient(135deg,#4C1D95,#6D28D9);color:#fff;padding:10px 12px;border-radius:0 0 16px 16px;font-size:11px;display:flex;justify-content:space-between;align-items:center;">
+            <strong>Agenda Express</strong>
+            <span style="background:#34D399;color:#064E3B;padding:2px 8px;border-radius:99px;font-size:9.5px;font-weight:800;">Mié 6</span>
           </div>
-          <div class="pv-card">
-            <strong>20:30 · Parque Oeste · Aire libre</strong>
-            <div class="pv-row">
-              <span class="pv-badge">3 partidos hoy</span>
-              <span>8/10 plazas</span>
+          <div style="margin:10px 12px;display:flex;flex-direction:column;gap:6px;">
+            <div style="background:#fff;border:1px solid #6D28D9;border-radius:10px;padding:7px 10px;font-size:10.5px;display:flex;justify-content:space-between;">
+              <strong>20:30 · Parque Oeste</strong><span style="color:#5B21B6;font-weight:800;">8/10 ▴</span>
+            </div>
+            <div style="background:#fff;border:1px solid #DDD6FE;border-radius:10px;padding:6px 10px;font-size:10px;color:#64748B;display:flex;justify-content:space-between;">
+              <span>19:00 · Polideportivo Norte</span><span>10/10 ▾</span>
             </div>
           </div>
         </div>
-        <div class="card-body">
-          <div class="card-head">
-            <span class="card-num">Piloto 6</span>
-            <span class="tag-base" style="background:#DCFCE7;color:#14532D;">Outdoor</span>
-          </div>
-          <h2 class="card-title">Césped &amp; Aire</h2>
-          <p class="card-desc">Paleta orgánica en verde bosque y salvia suave, tarjetas muy redondeadas y resumen climático del día destacado encima de los horarios.</p>
-          <div class="card-footer">
-            <div class="swatches">
-              <span class="swatch" style="background:#F2F7F4"></span>
-              <span class="swatch" style="background:#14532D"></span>
-              <span class="swatch" style="background:#FFEDD5"></span>
-              <span class="swatch" style="background:#FDE8E8"></span>
-            </div>
-            <span class="open-cta">Abrir piloto →</span>
+        <div class="body">
+          <div class="meta-row"><span class="num">Piloto 6</span><span class="arch-tag" style="background:#EDE9FE;color:#5B21B6;">Acordeón + Switch</span></div>
+          <h2>Agenda Express</h2>
+          <p class="desc">Paleta ciruela y esmeralda, <strong>lista compacta en acordeón desplegable</strong> por hora y detalle con <strong>switch animado Blanco ⇄ Azul Oscuro</strong>.</p>
+          <div class="foot">
+            <div class="swatches"><span class="sw" style="background:#4C1D95"></span><span class="sw" style="background:#34D399"></span><span class="sw" style="background:#F6F4FD"></span></div>
+            <span class="cta">Abrir piloto →</span>
           </div>
         </div>
       </a>
     </main>
-
-    <p class="footer-note">
-      Dentro de cada piloto tienes una barra superior rápida (1–6) para saltar entre diseños sin volver atrás.
-    </p>
   </div>
 </body>
 </html>

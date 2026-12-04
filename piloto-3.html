@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PistaYa · 3. Tierra Batida (Timeline + Bottom Sheet)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: #E8DFD1; color: #1C1917;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; gap: 10px;
+    }
+    .sans { font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .phone {
+      width: 100%; max-width: 412px; height: 810px; max-height: calc(100vh - 68px);
+      background: #FBF6EE; border-radius: 32px;
+      box-shadow: 0 24px 60px rgba(68, 44, 20, 0.22), 0 0 0 8px #292524;
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
+    }
+    @media (max-width: 520px) {
+      body { padding: 0; gap: 0; background: #FBF6EE; }
+      .phone { max-width: 100%; height: calc(100vh - 42px); max-height: calc(100vh - 42px); border-radius: 0; box-shadow: none; }
+    }
+
+    /* Cabecera editorial compacta: Dropdown deporte + Selector semana */
+    .club-head {
+      padding: 16px 18px 12px; border-bottom: 1px solid #E5DAC8;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #FBF6EE;
+    }
+    .sport-select {
+      font-family: 'Georgia', serif; font-size: 21px; font-weight: 700; color: #1C1917;
+      background: transparent; border: none; outline: none; cursor: pointer; padding-right: 4px;
+    }
+    .head-actions { display: flex; gap: 6px; }
+    .pill-btn {
+      font-family: 'Roboto', sans-serif; height: 34px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid #D6C7B2; background: #FFFFFF; color: #57534E; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn.terra { background: #C2410C; color: #FFFFFF; border-color: #C2410C; }
+
+    /* Tira de días minimalista subrayada */
+    .days-bar {
+      display: flex; justify-content: space-between; padding: 8px 14px 0;
+      border-bottom: 1px solid #E5DAC8; background: #F6EFE3;
+    }
+    .d-tab {
+      font-family: 'Roboto', sans-serif; flex: 1; border: none; background: transparent;
+      padding: 6px 0 9px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      color: #78716C; border-bottom: 3px solid transparent; transition: all 0.15s;
+    }
+    .d-tab.active { color: #C2410C; border-bottom-color: #C2410C; font-weight: 800; }
+    .d-tab .dn { font-size: 11px; }
+    .d-tab .dd { font-size: 14px; font-weight: 800; }
+
+    /* Agenda Timeline agrupada por franjas */
+    .agenda-scroll { flex: 1; overflow-y: auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .slot-group-title {
+      font-family: 'Roboto', sans-serif; font-size: 11px; font-weight: 800;
+      letter-spacing: 1.2px; text-transform: uppercase; color: #A8A29E; margin-bottom: 4px;
+    }
+    .tl-item { display: flex; gap: 12px; align-items: stretch; cursor: pointer; }
+    .tl-left { width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+    .tl-time { font-family: 'Roboto', sans-serif; font-size: 13.5px; font-weight: 800; color: #C2410C; }
+    .tl-dot { width: 9px; height: 9px; border-radius: 50%; background: #C2410C; margin: 5px 0; }
+    .tl-item.canceled .tl-dot { background: #9F1239; }
+    .tl-item.full .tl-dot { background: #57534E; }
+    .tl-line { width: 2px; flex: 1; background: #E5DAC8; }
+
+    .tl-card {
+      flex: 1; background: #FFFFFF; border: 1px solid #E5DAC8; border-radius: 16px;
+      padding: 13px 14px; box-shadow: 0 2px 8px rgba(120, 80, 40, 0.06);
+      transition: transform 0.14s ease;
+    }
+    .tl-item:active .tl-card { transform: scale(0.985); }
+    .tl-item.canceled .tl-card { opacity: 0.72; }
+    .tl-title { font-size: 15.5px; font-weight: 700; color: #1C1917; margin-bottom: 3px; }
+    .tl-sub { font-family: 'Roboto', sans-serif; font-size: 12px; color: #78716C; margin-bottom: 8px; }
+    .duel-bar { height: 8px; border-radius: 99px; background: #EFE8DC; overflow: hidden; display: flex; margin-bottom: 8px; border: 1px solid #E5DAC8; }
+    .duel-w { background: #FFFFFF; border-right: 1px solid #D6C7B2; }
+    .duel-n { background: #1E3A5F; }
+    .tl-foot { font-family: 'Roboto', sans-serif; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .tag { font-family: 'Roboto', sans-serif; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .t-lvl { background: #F3ECE1; color: #57534E; }
+    .t-full { background: #44403C; color: #FAF6F0; }
+    .t-rain { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+    .t-canc { background: #FDE8E8; color: #881337; border: 1px solid #FECDD3; }
+    .t-mine { background: #ECFCCB; color: #3F6212; }
+
+    /* BOTTOM SHEET MODAL DESLIZABLE PARA DETALLE Y CREAR */
+    .sheet-backdrop {
+      position: absolute; inset: 0; background: rgba(28, 25, 23, 0.45);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease; z-index: 30;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 88%;
+      background: #FBF6EE; border-radius: 26px 26px 0 0;
+      box-shadow: 0 -12px 36px rgba(28, 25, 23, 0.25);
+      transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+    .sheet-handle { width: 42px; height: 5px; background: #D6C7B2; border-radius: 99px; margin: 10px auto 4px; flex-shrink: 0; cursor: pointer; }
+    .sheet-head { padding: 6px 18px 12px; border-bottom: 1px solid #E5DAC8; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sheet-body { flex: 1; overflow-y: auto; padding: 14px 18px 20px; display: flex; flex-direction: column; gap: 12px; font-family: 'Roboto', sans-serif; }
+    .card-w { background: #FFFFFF; border: 1px solid #E5DAC8; border-radius: 16px; padding: 13px; }
+    .sheet-chat { padding: 10px 14px; border-top: 1px solid #E5DAC8; background: #FFFFFF; display: flex; gap: 8px; }
+    .sheet-chat input { flex: 1; height: 40px; border-radius: 999px; border: 1px solid #D6C7B2; padding: 0 14px; font-size: 13px; outline: none; background: #FBF6EE; }
+    .sheet-chat button { width: 40px; height: 40px; border-radius: 50%; border: none; background: #C2410C; color: #fff; font-weight: 800; cursor: pointer; }
+    .btn-terra { background: #C2410C; color: #fff; border: none; border-radius: 999px; height: 38px; padding: 0 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .btn-ghost { background: #FFFFFF; color: #1C1917; border: 1.5px solid #1C1917; border-radius: 999px; height: 38px; padding: 0 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .btn-navy { background: #1E3A5F; color: #fff; border: none; border-radius: 999px; height: 38px; padding: 0 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .toast { position: absolute; left: 20px; right: 20px; bottom: 20px; background: #1C1917; color: #FBF6EE; padding: 10px 14px; border-radius: 12px; font-family: 'Roboto', sans-serif; font-size: 12.5px; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="switcher-slot"></div>
+  <div class="phone">
+    <header class="club-head">
+      <select class="sport-select" id="sport-dd" aria-label="Elegir deporte"></select>
+      <div class="head-actions">
+        <button class="pill-btn" id="btn-wk">Esta sem.</button>
+        <button class="pill-btn terra" id="btn-new">+ Nuevo</button>
+      </div>
+    </header>
+
+    <div class="days-bar" id="days-bar"></div>
+    <div class="agenda-scroll" id="agenda-list"></div>
+
+    <!-- Bottom Sheet deslizable -->
+    <div class="sheet-backdrop" id="backdrop"></div>
+    <div class="bottom-sheet" id="sheet">
+      <div class="sheet-handle" id="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div id="sh-title" style="font-size:17px;font-weight:700;"></div>
+          <div id="sh-sub" class="sans" style="font-size:12px;color:#78716C;"></div>
+        </div>
+        <button class="pill-btn" id="btn-close-sh">Cerrar ✕</button>
+      </div>
+      <div class="sheet-body" id="sh-body"></div>
+      <form class="sheet-chat" id="sh-chat-form" style="display:none;">
+        <input id="sh-chat-in" placeholder="Mensaje al partido..." autocomplete="off" />
+        <button type="submit">➤</button>
+      </form>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    document.getElementById('switcher-slot').innerHTML = PistaStore.renderSwitcher(3, 'Tierra Batida');
+    let st = PistaStore.load();
+    let sheetMode = null; // 'detail' | 'create'
+    let openId = null;
+    let showMap = false;
+    let orgMode = false;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function statusTag(m) {
+      if (m.status === 'canceled') return `<span class="tag t-canc">✕ Cancelado lluvia</span>`;
+      if (m.status === 'rain_risk') return `<span class="tag t-rain">⚠ Posible lluvia</span>`;
+      if (PistaStore.isFull(m)) return `<span class="tag t-full">Completo</span>`;
+      return '';
+    }
+
+    function renderAgenda() {
+      const dd = document.getElementById('sport-dd');
+      dd.innerHTML = PISTAYA_SPORTS.map(s => `<option value="${s}" ${s===st.selectedSport?'selected':''}>${s} ▾</option>`).join('');
+      document.getElementById('btn-wk').textContent = st.selectedWeek === 0 ? 'Esta sem. ⇄' : 'Próx. sem. ⇄';
+
+      const days = PISTAYA_WEEKS[st.selectedWeek];
+      document.getElementById('days-bar').innerHTML = days.map((d, i) => `
+        <button class="d-tab ${st.selectedDay===i?'active':''}" data-day="${i}">
+          <span class="dn">${d.short}</span><span class="dd">${d.num}</span>
+        </button>`).join('');
+      document.querySelectorAll('.d-tab').forEach(b => b.addEventListener('click', () => {
+        st.selectedDay = Number(b.dataset.day); PistaStore.save(st); renderAgenda();
+      }));
+
+      const list = st.matches
+        .filter(m => m.sport === st.selectedSport && m.week === st.selectedWeek && m.day === st.selectedDay)
+        .sort((a,b) => a.time.localeCompare(b.time));
+
+      const afternoon = list.filter(m => m.time < '20:00');
+      const night = list.filter(m => m.time >= '20:00');
+
+      const renderItem = (m) => {
+        const max = m.perTeam * 2;
+        const wPct = Math.round((m.white.length / max) * 100);
+        const nPct = Math.round((m.navy.length / max) * 100);
+        const full = PistaStore.isFull(m);
+        const myT = PistaStore.userTeam(st, m);
+        return `
+          <div class="tl-item ${m.status==='canceled'?'canceled':''} ${full?'full':''}" data-open="${m.id}">
+            <div class="tl-left"><span class="tl-time">${m.time}</span><span class="tl-dot"></span><span class="tl-line"></span></div>
+            <div class="tl-card">
+              <div class="tl-title">${PistaStore.esc(m.venue)}</div>
+              <div class="tl-sub">${m.surface} · Org: ${PistaStore.esc(m.organizer)} · ${PistaStore.esc(m.rental)}</div>
+              <div class="duel-bar"><div class="duel-w" style="width:${wPct}%"></div><div class="duel-n" style="width:${nPct}%"></div></div>
+              <div class="tl-foot">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <span class="tag t-lvl">${m.level}</span>
+                  ${statusTag(m)}
+                  ${myT ? `<span class="tag t-mine">Vas de ${myT==='white'?'Blanco':'Azul'}</span>` : ''}
+                </div>
+                <span style="font-size:12px;font-weight:800;color:#44403C;">${m.white.length} vs ${m.navy.length} ${full&&m.status!=='canceled'?'· Espera':''}</span>
+              </div>
+            </div>
+          </div>`;
+      };
+
+      const cont = document.getElementById('agenda-list');
+      if (!list.length) {
+        cont.innerHTML = `<div class="card-w sans" style="text-align:center;color:#78716C;padding:28px;">No hay partidos de ${st.selectedSport} este día.<br/><br/><button class="btn-terra" id="b-emp-new">+ Crear partido</button></div>`;
+        document.getElementById('b-emp-new').addEventListener('click', openCreateSheet);
+      } else {
+        let html = '';
+        if (afternoon.length) html += `<div class="slot-group-title">Tarde (antes de las 20:00)</div>` + afternoon.map(renderItem).join('');
+        if (night.length) html += `<div class="slot-group-title">Noche (desde las 20:00)</div>` + night.map(renderItem).join('');
+        cont.innerHTML = html;
+        cont.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openDetailSheet(el.dataset.open)));
+      }
+    }
+
+    function openSheet() {
+      document.getElementById('backdrop').classList.add('open');
+      document.getElementById('sheet').classList.add('open');
+    }
+    function closeSheet() {
+      document.getElementById('backdrop').classList.remove('open');
+      document.getElementById('sheet').classList.remove('open');
+      openId = null; sheetMode = null;
+    }
+
+    function openDetailSheet(id) {
+      sheetMode = 'detail'; openId = id; showMap = false;
+      const m = st.matches.find(x => x.id === id);
+      orgMode = m ? !!m.isUserOrganizer : false;
+      openSheet();
+      renderDetailSheet();
+    }
+
+    function renderDetailSheet() {
+      const m = st.matches.find(x => x.id === openId);
+      if (!m) return;
+      const dayObj = PISTAYA_WEEKS[m.week][m.day];
+      document.getElementById('sh-title').textContent = `${m.sport} · ${dayObj.short} ${m.time}`;
+      document.getElementById('sh-sub').textContent = `${m.venue} (${m.surface})`;
+      document.getElementById('sh-chat-form').style.display = 'flex';
+
+      const myT = PistaStore.userTeam(st, m);
+      const full = PistaStore.isFull(m);
+      const canc = m.status === 'canceled';
+      const inW = m.waitlist.includes(st.userName);
+
+      document.getElementById('sh-body').innerHTML = `
+        <div class="card-w">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;"><span class="tag t-lvl">Nivel: ${m.level}</span>${statusTag(m)}</div>
+            <button class="pill-btn" id="sh-map-btn">${showMap?'Ocultar mapa ▴':'Ver mapa ▾'}</button>
+          </div>
+          ${showMap ? `
+            <div style="position:relative;border-radius:12px;overflow:hidden;border:1px solid #D6C7B2;margin-bottom:10px;">
+              <svg width="100%" height="106" viewBox="0 0 360 106"><rect width="360" height="106" fill="#EFE8DC"/><rect x="115" y="14" width="130" height="74" rx="10" fill="#D9E5D6"/><path d="M0 30 L360 52 M0 88 L360 70 M90 0 L72 106 M270 0 L286 106" stroke="#FFFFFF" stroke-width="8"/><circle cx="180" cy="52" r="10" fill="#C2410C"/></svg>
+              <a href="${PistaStore.mapsUrl(m.venue)}" target="_blank" style="position:absolute;right:8px;bottom:8px;background:#FFFFFF;border:1.5px solid #C2410C;color:#C2410C;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:800;text-decoration:none;">Abrir en Maps ↗</a>
+            </div>` : ''}
+          <p style="font-size:12.5px;color:#57534E;line-height:1.45;">
+            <strong style="color:#1C1917;">Org:</strong> ${PistaStore.esc(m.organizer)} · ${PistaStore.esc(m.rental)} ${m.bibs?'· Lleva petos':''}<br/>
+            <strong style="color:#1C1917;">Reglas:</strong> ${PistaStore.esc(m.rules)}
+          </p>
+        </div>
+
+        <div class="card-w" style="background:#F6EFE3;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;color:#57534E;">Modo: <strong>${orgMode?'Organizador':'Jugador'}</strong></span>
+            <button class="pill-btn" id="sh-role">Cambiar a ${orgMode?'Jugador':'Organizador'}</button>
+          </div>
+          ${orgMode ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              ${canc
+                ? `<button id="s-res" class="btn-terra" style="grid-column:1/-1;">↺ Reactivar partido</button>`
+                : `<button id="s-rain" class="tag t-rain" style="justify-content:center;height:36px;cursor:pointer;">${m.status==='rain_risk'?'✓ Quitar lluvia':'⚠ Avisar lluvia'}</button>
+                   <button id="s-canc" class="tag t-canc" style="justify-content:center;height:36px;cursor:pointer;">✕ Cancelar lluvia</button>`}
+            </div>` : ''}
+        </div>
+
+        <div class="card-w">
+          <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Equipación (${m.white.length+m.navy.length}/${m.perTeam*2})</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="border:1px solid #E5DAC8;border-radius:12px;padding:10px;display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">${PistaStore.jersey('white',24)}<strong style="font-size:12.5px;">Blanco (${m.white.length}/${m.perTeam})</strong></div>
+              <div style="font-size:12px;color:#57534E;flex:1;margin-bottom:8px;">${m.white.map(p=>`• ${PistaStore.esc(p)}${p===st.userName?' (Tú)':''}`).join('<br/>')||'<em>Libre</em>'}</div>
+              ${myT==='white'?`<button class="pill-btn" data-t="leave" ${canc?'disabled':''}>Salir</button>`:`<button class="btn-ghost" data-t="white" ${(m.white.length>=m.perTeam||canc)?'disabled':''}>${m.white.length>=m.perTeam?'Completo':'De Blanco'}</button>`}
+            </div>
+            <div style="border:1px solid #E5DAC8;border-radius:12px;padding:10px;display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">${PistaStore.jersey('navy',24)}<strong style="font-size:12.5px;">Azul (${m.navy.length}/${m.perTeam})</strong></div>
+              <div style="font-size:12px;color:#57534E;flex:1;margin-bottom:8px;">${m.navy.map(p=>`• ${PistaStore.esc(p)}${p===st.userName?' (Tú)':''}`).join('<br/>')||'<em>Libre</em>'}</div>
+              ${myT==='navy'?`<button class="pill-btn" data-t="leave" ${canc?'disabled':''}>Salir</button>`:`<button class="btn-navy" data-t="navy" ${(m.navy.length>=m.perTeam||canc)?'disabled':''}>${m.navy.length>=m.perTeam?'Completo':'De Azul'}</button>`}
+            </div>
+          </div>
+          ${full && !myT && !canc ? `<button id="s-wait" class="btn-terra" style="width:100%;margin-top:10px;">${inW?'✓ En lista de espera (Salir)':'Apuntarme a lista de espera'}</button>` : ''}
+        </div>
+
+        <div class="card-w">
+          <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Chat del partido</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${m.chat.map(msg => msg.isOrg
+              ? `<div style="background:${msg.type==='cancel'?'#FDE8E8':'#FEF3C7'};border-left:4px solid ${msg.type==='cancel'?'#881337':'#C2410C'};padding:8px 10px;border-radius:10px;font-size:12.5px;"><strong style="font-size:10.5px;display:block;margin-bottom:3px;">ORGANIZADOR · ${PistaStore.esc(msg.sender)}</strong>${PistaStore.esc(msg.text)}</div>`
+              : `<div style="background:#F3ECE1;padding:8px 10px;border-radius:10px;font-size:12.5px;align-self:${msg.sender===st.userName?'flex-end':'flex-start'};max-width:85%;"><strong>${PistaStore.esc(msg.sender)}:</strong> ${PistaStore.esc(msg.text)}</div>`
+            ).join('')}
+          </div>
+        </div>`;
+
+      document.getElementById('sh-map-btn').addEventListener('click', () => { showMap = !showMap; renderDetailSheet(); });
+      document.getElementById('sh-role').addEventListener('click', () => { orgMode = !orgMode; renderDetailSheet(); });
+      if (document.getElementById('s-rain')) document.getElementById('s-rain').addEventListener('click', () => { toast(PistaStore.toggleRain(st, m)); renderDetailSheet(); renderAgenda(); });
+      if (document.getElementById('s-canc')) document.getElementById('s-canc').addEventListener('click', () => { toast(PistaStore.cancelRain(st, m)); renderDetailSheet(); renderAgenda(); });
+      if (document.getElementById('s-res')) document.getElementById('s-res').addEventListener('click', () => { toast(PistaStore.restoreMatch(st, m)); renderDetailSheet(); renderAgenda(); });
+      if (document.getElementById('s-wait')) document.getElementById('s-wait').addEventListener('click', () => { toast(PistaStore.toggleWaitlist(st, m)); renderDetailSheet(); renderAgenda(); });
+      document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
+        toast(PistaStore.joinTeam(st, m, b.dataset.t === 'leave' ? null : b.dataset.t));
+        renderDetailSheet(); renderAgenda();
+      }));
+    }
+
+    function openCreateSheet() {
+      sheetMode = 'create'; openId = null;
+      document.getElementById('sh-title').textContent = 'Nuevo partido';
+      document.getElementById('sh-sub').textContent = 'Tú gestionas el alquiler de la pista';
+      document.getElementById('sh-chat-form').style.display = 'none';
+      document.getElementById('sh-body').innerHTML = `
+        <form id="f-new" class="card-w" style="display:flex;flex-direction:column;gap:8px;">
+          <label style="font-size:12px;font-weight:700;">Deporte</label>
+          <select id="n-sp" style="padding:9px;border-radius:10px;border:1px solid #D6C7B2;">${PISTAYA_SPORTS.map(s=>`<option ${s===st.selectedSport?'selected':''}>${s}</option>`).join('')}</select>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label style="font-size:12px;font-weight:700;">Hora</label><input type="time" id="n-tm" value="20:15" style="width:100%;padding:8px;border-radius:10px;border:1px solid #D6C7B2;" /></div>
+            <div><label style="font-size:12px;font-weight:700;">Nivel</label><select id="n-lv" style="width:100%;padding:8px;border-radius:10px;border:1px solid #D6C7B2;"><option>Pachanga</option><option>Medio</option><option>Intenso</option></select></div>
+          </div>
+          <label style="font-size:12px;font-weight:700;">Cancha / Lugar</label>
+          <input id="n-vn" required placeholder="Ej. Club Deportivo Sur" style="padding:9px;border-radius:10px;border:1px solid #D6C7B2;" />
+          <label style="font-size:12px;font-weight:700;">Reglas</label>
+          <input id="n-rl" value="60 min · Sin entradas fuertes · 5 €/pers." style="padding:9px;border-radius:10px;border:1px solid #D6C7B2;" />
+          <button type="submit" class="btn-terra" style="height:44px;margin-top:6px;">Publicar en la agenda</button>
+        </form>`;
+      openSheet();
+      document.getElementById('f-new').addEventListener('submit', e => {
+        e.preventDefault();
+        const sp = document.getElementById('n-sp').value;
+        const def = PISTAYA_DEFAULTS[sp];
+        const venue = document.getElementById('n-vn').value.trim();
+        const nm = {
+          id: 'm'+Date.now(), sport: sp, week: st.selectedWeek, day: st.selectedDay,
+          time: document.getElementById('n-tm').value || '20:15', title: `${sp} ${def.label} · ${venue}`,
+          venue, surface: 'Aire libre', mapX: 48, mapY: 58, organizer: st.userName, isUserOrganizer: true,
+          rental: 'Alquiler confirmado', bibs: true, level: document.getElementById('n-lv').value,
+          rules: document.getElementById('n-rl').value, status: 'open', perTeam: def.perTeam,
+          white: [st.userName], navy: [], waitlist: [],
+          chat: [{ id: 'c'+Date.now(), sender: st.userName, isOrg: true, type: 'info', text: '¡Partido creado! Elegid camiseta Blanco o Azul.', time: PistaStore.now() }]
+        };
+        st.matches.unshift(nm); st.selectedSport = sp; PistaStore.save(st);
+        toast('Partido publicado'); renderAgenda(); openDetailSheet(nm.id);
+      });
+    }
+
+    document.getElementById('sport-dd').addEventListener('change', e => {
+      st.selectedSport = e.target.value;
+      const first = st.matches.find(m => m.sport===st.selectedSport && m.week===st.selectedWeek);
+      if (first && !st.matches.some(m => m.sport===st.selectedSport && m.week===st.selectedWeek && m.day===st.selectedDay)) st.selectedDay = first.day;
+      PistaStore.save(st); renderAgenda();
+    });
+    document.getElementById('btn-wk').addEventListener('click', () => { st.selectedWeek = st.selectedWeek === 0 ? 1 : 0; PistaStore.save(st); renderAgenda(); });
+    document.getElementById('btn-new').addEventListener('click', openCreateSheet);
+    document.getElementById('btn-close-sh').addEventListener('click', closeSheet);
+    document.getElementById('backdrop').addEventListener('click', closeSheet);
+    document.getElementById('sheet-handle').addEventListener('click', closeSheet);
+    document.getElementById('sh-chat-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('sh-chat-in');
+      const txt = inp.value.trim(); if (!txt || !openId) return;
+      const m = st.matches.find(x => x.id === openId);
+      m.chat.push({ id: 'c'+Date.now(), sender: orgMode ? m.organizer : st.userName, isOrg: orgMode, type: 'info', text: txt, time: PistaStore.now() });
+      inp.value = ''; PistaStore.save(st); renderDetailSheet();
+    });
+
+    renderAgenda();
+  </script>
+</body>
+</html>

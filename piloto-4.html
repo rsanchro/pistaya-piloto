@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PistaYa · 4. Radar Pista (Mapa + Pizarra Táctica)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #D7E6E4; color: #0F172A;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; gap: 10px;
+    }
+    .phone {
+      width: 100%; max-width: 412px; height: 810px; max-height: calc(100vh - 68px);
+      background: #FFFFFF; border-radius: 32px;
+      box-shadow: 0 24px 60px rgba(15, 118, 110, 0.22), 0 0 0 8px #134E4A;
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
+    }
+    @media (max-width: 520px) {
+      body { padding: 0; gap: 0; background: #FFFFFF; }
+      .phone { max-width: 100%; height: calc(100vh - 42px); max-height: calc(100vh - 42px); border-radius: 0; box-shadow: none; }
+    }
+
+    /* MITAD SUPERIOR: MAPA INTERACTIVO CON PINES CLICABLES */
+    .map-stage {
+      height: 44%; min-height: 310px; position: relative; background: #E6F2F0; overflow: hidden; flex-shrink: 0;
+    }
+    .map-bg { width: 100%; height: 100%; display: block; }
+    .float-controls {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; flex-direction: column; gap: 8px; z-index: 10;
+    }
+    .float-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .float-row::-webkit-scrollbar { display: none; }
+    .f-chip {
+      background: rgba(255,255,255,0.95); border: 1px solid #CBD5E1; color: #0F172A;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1); cursor: pointer; white-space: nowrap;
+    }
+    .f-chip.active { background: #0F766E; color: #FFFFFF; border-color: #0F766E; }
+
+    /* Pines de partidos sobre el mapa */
+    .map-pin {
+      position: absolute; transform: translate(-50%, -100%);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      color: #FFFFFF; background: #0F766E; border: 2px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22); cursor: pointer; z-index: 8;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .map-pin.rain { background: #D97706; }
+    .map-pin.cancel { background: #9F1239; opacity: 0.85; }
+    .map-pin.full { background: #475569; }
+    .map-pin.selected { transform: translate(-50%, -115%) scale(1.16); z-index: 12; box-shadow: 0 6px 16px rgba(15, 118, 110, 0.45); }
+
+    /* MITAD INFERIOR: BANDEJA DE PARTIDOS */
+    .tray {
+      flex: 1; background: #FFFFFF; border-radius: 24px 24px 0 0; margin-top: -20px; z-index: 15;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.1); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .tray-head {
+      padding: 12px 16px 8px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .tray-days { display: flex; gap: 6px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #F1F5F9; }
+    .tray-days::-webkit-scrollbar { display: none; }
+    .td-btn {
+      flex-shrink: 0; padding: 5px 11px; border-radius: 10px; border: 1px solid #E2E8F0;
+      background: #F8FAFC; color: #475569; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .td-btn.active { background: #134E4A; color: #FFFFFF; border-color: #134E4A; }
+
+    .tray-scroll { flex: 1; overflow-y: auto; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .pin-card {
+      border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 12px 14px; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pin-card.highlighted { border-color: #0F766E; background: #F0FDFA; }
+    .pin-card.canceled { opacity: 0.7; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-lvl { background: #F1F5F9; color: #334155; }
+    .b-full { background: #475569; color: #FFFFFF; }
+    .b-rain { background: #FEF3C7; color: #B45309; }
+    .b-canc { background: #FFE4E6; color: #9F1239; }
+
+    /* DETALLE CON PIZARRA TÁCTICA DE CAMPO */
+    .det-panel {
+      position: absolute; inset: 0; background: #F8FAFC; z-index: 30;
+      display: flex; flex-direction: column;
+      transform: translateY(100%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .det-panel.open { transform: translateY(0); }
+    .det-top { padding: 12px 14px; background: #FFFFFF; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; gap: 10px; }
+    .det-scroll { flex: 1; overflow-y: auto; padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Campo de juego visual Blanco vs Azul Oscuro */
+    .pitch-box {
+      background: linear-gradient(180deg, #15803D 0%, #166534 100%);
+      border-radius: 18px; padding: 14px; color: #FFFFFF; position: relative;
+      border: 2px solid #14532D; overflow: hidden;
+    }
+    .pitch-midline { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.3); }
+    .pitch-circle { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; transform: translate(-50%,-50%); }
+    .pitch-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: relative; z-index: 2; }
+    .pitch-team { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .p-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; width: 100%; justify-content: center;
+    }
+    .p-chip.w { background: #FFFFFF; color: #0F172A; }
+    .p-chip.n { background: #102A43; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.35); }
+    .p-chip.empty { background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.85); border: 1px dashed rgba(255,255,255,0.5); }
+    .pitch-btn {
+      width: 100%; height: 34px; border-radius: 999px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; margin-top: 4px;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .w-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 13px; }
+    .chat-bar { padding: 10px 12px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; gap: 8px; }
+    .chat-bar input { flex: 1; height: 40px; border-radius: 999px; border: 1px solid #CBD5E1; padding: 0 14px; font-size: 13px; outline: none; }
+    .chat-bar button { width: 40px; height: 40px; border-radius: 50%; border: none; background: #0F766E; color: #fff; font-weight: 800; cursor: pointer; }
+    .toast { position: absolute; left: 18px; right: 18px; bottom: 20px; background: #134E4A; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="switcher-slot"></div>
+  <div class="phone">
+    <!-- Mitad superior: Mapa vivo con pines -->
+    <div class="map-stage" id="map-stage">
+      <svg class="map-bg" viewBox="0 0 412 320" preserveAspectRatio="xMidYMid slice">
+        <rect width="412" height="320" fill="#E6F2F0"/>
+        <rect x="30" y="65" width="120" height="90" rx="16" fill="#CBE5DD"/>
+        <rect x="240" y="130" width="140" height="110" rx="20" fill="#CBE5DD"/>
+        <path d="M0 95 L412 145 M0 245 L412 195 M135 0 L105 320 M290 0 L320 320" stroke="#FFFFFF" stroke-width="14"/>
+        <path d="M0 175 L412 175" stroke="#FFFFFF" stroke-width="7" opacity="0.8"/>
+      </svg>
+      <div class="float-controls">
+        <div class="float-row" id="map-sports"></div>
+        <div class="float-row">
+          <button class="f-chip" id="btn-mwk">Esta semana ⇄</button>
+          <button class="f-chip" id="btn-mnew" style="background:#4338CA;color:#fff;border-color:#4338CA;">+ Crear pista</button>
+        </div>
+      </div>
+      <div id="pins-layer"></div>
+    </div>
+
+    <!-- Mitad inferior: Bandeja de partidos -->
+    <div class="tray">
+      <div class="tray-head">
+        <strong id="tray-title" style="font-size:15px;color:#0F172A;">Pistas en tu zona</strong>
+        <span id="tray-count" style="font-size:12px;font-weight:700;color:#0F766E;"></span>
+      </div>
+      <div class="tray-days" id="tray-days"></div>
+      <div class="tray-scroll" id="tray-list"></div>
+    </div>
+
+    <!-- Panel Detalle con Pizarra Táctica -->
+    <div class="det-panel" id="det-panel">
+      <div class="det-top">
+        <button id="btn-det-back" style="width:36px;height:36px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;font-size:16px;cursor:pointer;">←</button>
+        <div style="flex:1;min-width:0;">
+          <div id="dt-title" style="font-weight:800;font-size:15px;"></div>
+          <div id="dt-sub" style="font-size:12px;color:#64748B;"></div>
+        </div>
+        <div id="dt-badge"></div>
+      </div>
+      <div class="det-scroll" id="dt-body"></div>
+      <form class="chat-bar" id="dt-chat-form">
+        <input id="dt-chat-in" placeholder="Mensaje en el chat..." autocomplete="off" />
+        <button type="submit">➤</button>
+      </form>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    document.getElementById('switcher-slot').innerHTML = PistaStore.renderSwitcher(4, 'Radar Pista');
+    let st = PistaStore.load();
+    let selectedPinId = null;
+    let openId = null;
+    let orgMode = false;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function badge(m) {
+      if (m.status === 'canceled') return `<span class="badge b-canc">✕ Cancelado lluvia</span>`;
+      if (m.status === 'rain_risk') return `<span class="badge b-rain">⚠ Posible lluvia</span>`;
+      if (PistaStore.isFull(m)) return `<span class="badge b-full">Completo</span>`;
+      return '';
+    }
+
+    function renderRadar() {
+      document.getElementById('map-sports').innerHTML = PISTAYA_SPORTS.map(s =>
+        `<button class="f-chip ${st.selectedSport===s?'active':''}" data-sp="${s}">${PISTAYA_DEFAULTS[s].icon} ${s}</button>`
+      ).join('');
+      document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => {
+        st.selectedSport = b.dataset.sp;
+        const first = st.matches.find(m => m.sport===st.selectedSport && m.week===st.selectedWeek);
+        if (first && !st.matches.some(m => m.sport===st.selectedSport && m.week===st.selectedWeek && m.day===st.selectedDay)) st.selectedDay = first.day;
+        PistaStore.save(st); renderRadar();
+      }));
+
+      document.getElementById('btn-mwk').textContent = st.selectedWeek === 0 ? 'Esta semana ⇄' : 'Próxima sem. ⇄';
+      const days = PISTAYA_WEEKS[st.selectedWeek];
+      document.getElementById('tray-days').innerHTML = days.map((d,i) =>
+        `<button class="td-btn ${st.selectedDay===i?'active':''}" data-d="${i}">${d.short} ${d.num}</button>`
+      ).join('');
+      document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => {
+        st.selectedDay = Number(b.dataset.d); selectedPinId = null; PistaStore.save(st); renderRadar();
+      }));
+
+      const matches = st.matches
+        .filter(m => m.sport === st.selectedSport && m.week === st.selectedWeek && m.day === st.selectedDay)
+        .sort((a,b) => a.time.localeCompare(b.time));
+
+      document.getElementById('tray-count').textContent = `${matches.length} en mapa`;
+
+      // Render pines interactivos sobre el mapa
+      const pinsLayer = document.getElementById('pins-layer');
+      pinsLayer.innerHTML = matches.map(m => {
+        const cls = m.status==='canceled' ? 'cancel' : (m.status==='rain_risk' ? 'rain' : (PistaStore.isFull(m) ? 'full' : ''));
+        return `<button class="map-pin ${cls} ${selectedPinId===m.id?'selected':''}" style="left:${m.mapX||50}%;top:${m.mapY||55}%;" data-pin="${m.id}">${m.time}</button>`;
+      }).join('');
+      pinsLayer.querySelectorAll('[data-pin]').forEach(p => p.addEventListener('click', () => {
+        selectedPinId = p.dataset.pin;
+        renderRadar();
+        const card = document.querySelector(`.pin-card[data-open="${selectedPinId}"]`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }));
+
+      const listEl = document.getElementById('tray-list');
+      if (!matches.length) {
+        listEl.innerHTML = `<div style="text-align:center;color:#64748B;padding:20px;font-size:13px;">No hay pistas activas este día. Pulsa "+ Crear pista" sobre el mapa.</div>`;
+      } else {
+        listEl.innerHTML = matches.map(m => {
+          const full = PistaStore.isFull(m);
+          return `
+            <article class="pin-card ${selectedPinId===m.id?'highlighted':''} ${m.status==='canceled'?'canceled':''}" data-open="${m.id}">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;">
+                <strong style="font-size:14.5px;">${m.time} · ${PistaStore.esc(m.venue)}</strong>
+                <span style="font-size:12px;font-weight:800;color:#0F766E;">${m.white.length+m.navy.length}/${m.perTeam*2}</span>
+              </div>
+              <div style="font-size:12px;color:#64748B;margin-bottom:8px;">${m.surface} · Org: ${PistaStore.esc(m.organizer)} · ${PistaStore.esc(m.rental)}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;"><span class="badge b-lvl">${m.level}</span>${badge(m)}</div>
+                <span style="font-size:11.5px;font-weight:700;color:#4338CA;">${full&&m.status!=='canceled'?'Lista de espera →':'Ver pizarra →'}</span>
+              </div>
+            </article>`;
+        }).join('');
+        listEl.querySelectorAll('[data-open]').forEach(c => c.addEventListener('click', () => openDetail(c.dataset.open)));
+      }
+    }
+
+    function openDetail(id) {
+      openId = id;
+      const m = st.matches.find(x => x.id === id);
+      orgMode = m ? !!m.isUserOrganizer : false;
+      document.getElementById('det-panel').classList.add('open');
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const m = st.matches.find(x => x.id === openId);
+      if (!m) return;
+      const d = PISTAYA_WEEKS[m.week][m.day];
+      document.getElementById('dt-title').textContent = `${m.sport} · ${d.short} ${m.time}`;
+      document.getElementById('dt-sub').textContent = `${m.venue} (${m.surface})`;
+      document.getElementById('dt-badge').innerHTML = badge(m);
+
+      const myT = PistaStore.userTeam(st, m);
+      const full = PistaStore.isFull(m);
+      const canc = m.status === 'canceled';
+      const inW = m.waitlist.includes(st.userName);
+
+      const renderPitchList = (arr, cls) => {
+        let h = arr.map(p => `<div class="p-chip ${cls}">${PistaStore.esc(p)}${p===st.userName?' (Tú)':''}</div>`).join('');
+        for (let i = 0; i < m.perTeam - arr.length; i++) h += `<div class="p-chip empty">+ Plaza libre</div>`;
+        return h;
+      };
+
+      document.getElementById('dt-body').innerHTML = `
+        <!-- Pizarra táctica de cancha -->
+        <div class="pitch-box">
+          <div class="pitch-midline"></div>
+          <div class="pitch-circle"></div>
+          <div style="text-align:center;font-size:11px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:10px;opacity:0.9;">Pizarra táctica · Elige equipación</div>
+          <div class="pitch-cols">
+            <div class="pitch-team">
+              <div style="font-size:12px;font-weight:800;">BLANCO (${m.white.length}/${m.perTeam})</div>
+              ${renderPitchList(m.white, 'w')}
+              ${myT==='white'
+                ? `<button class="pitch-btn" style="background:rgba(255,255,255,0.22);color:#fff;" data-pt="leave" ${canc?'disabled':''}>Salir</button>`
+                : `<button class="pitch-btn" style="background:#FFFFFF;color:#0F172A;" data-pt="white" ${(m.white.length>=m.perTeam||canc)?'disabled':''}>${m.white.length>=m.perTeam?'Completo':'Jugar Blanco'}</button>`}
+            </div>
+            <div class="pitch-team">
+              <div style="font-size:12px;font-weight:800;">AZUL OSCURO (${m.navy.length}/${m.perTeam})</div>
+              ${renderPitchList(m.navy, 'n')}
+              ${myT==='navy'
+                ? `<button class="pitch-btn" style="background:rgba(255,255,255,0.22);color:#fff;" data-pt="leave" ${canc?'disabled':''}>Salir</button>`
+                : `<button class="pitch-btn" style="background:#102A43;color:#FFFFFF;" data-pt="navy" ${(m.navy.length>=m.perTeam||canc)?'disabled':''}>${m.navy.length>=m.perTeam?'Completo':'Jugar Azul'}</button>`}
+            </div>
+          </div>
+          ${full && !myT && !canc ? `<button id="p-wait" class="pitch-btn" style="margin-top:10px;background:#FDE68A;color:#0F172A;">${inW?'✓ En lista de espera (Salir)':'Apuntarme a lista de espera'}</button>` : ''}
+        </div>
+
+        <div class="w-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="badge b-lvl">Nivel: ${m.level}</span>
+            <a href="${PistaStore.mapsUrl(m.venue)}" target="_blank" style="font-size:12px;font-weight:800;color:#0F766E;text-decoration:none;">Abrir en Google Maps ↗</a>
+          </div>
+          <p style="font-size:12.5px;color:#475569;line-height:1.45;">
+            <strong style="color:#0F172A;">Org:</strong> ${PistaStore.esc(m.organizer)} · ${PistaStore.esc(m.rental)} ${m.bibs?'· Lleva petos':''}<br/>
+            <strong style="color:#0F172A;">Reglas:</strong> ${PistaStore.esc(m.rules)}
+          </p>
+        </div>
+
+        <div class="w-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;color:#475569;">Vista: <strong>${orgMode?'Organizador':'Jugador'}</strong></span>
+            <button id="p-role" class="td-btn">Cambiar a ${orgMode?'Jugador':'Organizador'}</button>
+          </div>
+          ${orgMode ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              ${canc
+                ? `<button id="p-res" style="grid-column:1/-1;height:36px;border-radius:10px;border:none;background:#0F766E;color:#fff;font-weight:700;cursor:pointer;">↺ Reactivar partido</button>`
+                : `<button id="p-rain" class="badge b-rain" style="justify-content:center;height:36px;border:none;cursor:pointer;">${m.status==='rain_risk'?'✓ Quitar lluvia':'⚠ Avisar lluvia'}</button>
+                   <button id="p-canc" class="badge b-canc" style="justify-content:center;height:36px;border:none;cursor:pointer;">✕ Cancelar lluvia</button>`}
+            </div>` : ''}
+        </div>
+
+        <div class="w-card">
+          <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Chat del partido</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${m.chat.map(msg => msg.isOrg
+              ? `<div style="background:${msg.type==='cancel'?'#FFE4E6':'#FEF3C7'};border-left:4px solid ${msg.type==='cancel'?'#9F1239':'#D97706'};padding:8px 10px;border-radius:10px;font-size:12.5px;"><strong style="font-size:10.5px;display:block;margin-bottom:2px;">ORGANIZADOR · ${PistaStore.esc(msg.sender)}</strong>${PistaStore.esc(msg.text)}</div>`
+              : `<div style="background:#F1F5F9;padding:8px 10px;border-radius:10px;font-size:12.5px;align-self:${msg.sender===st.userName?'flex-end':'flex-start'};max-width:85%;"><strong>${PistaStore.esc(msg.sender)}:</strong> ${PistaStore.esc(msg.text)}</div>`
+            ).join('')}
+          </div>
+        </div>`;
+
+      document.getElementById('p-role').addEventListener('click', () => { orgMode = !orgMode; renderDetail(); });
+      if (document.getElementById('p-rain')) document.getElementById('p-rain').addEventListener('click', () => { toast(PistaStore.toggleRain(st, m)); renderDetail(); renderRadar(); });
+      if (document.getElementById('p-canc')) document.getElementById('p-canc').addEventListener('click', () => { toast(PistaStore.cancelRain(st, m)); renderDetail(); renderRadar(); });
+      if (document.getElementById('p-res')) document.getElementById('p-res').addEventListener('click', () => { toast(PistaStore.restoreMatch(st, m)); renderDetail(); renderRadar(); });
+      if (document.getElementById('p-wait')) document.getElementById('p-wait').addEventListener('click', () => { toast(PistaStore.toggleWaitlist(st, m)); renderDetail(); renderRadar(); });
+      document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => {
+        toast(PistaStore.joinTeam(st, m, b.dataset.pt === 'leave' ? null : b.dataset.pt));
+        renderDetail(); renderRadar();
+      }));
+    }
+
+    document.getElementById('btn-mwk').addEventListener('click', () => { st.selectedWeek = st.selectedWeek === 0 ? 1 : 0; PistaStore.save(st); renderRadar(); });
+    document.getElementById('btn-det-back').addEventListener('click', () => { document.getElementById('det-panel').classList.remove('open'); openId = null; });
+    document.getElementById('btn-mnew').addEventListener('click', () => {
+      const venue = prompt('Nombre de la cancha para el nuevo partido:', 'Pista Municipal Centro');
+      if (!venue) return;
+      const def = PISTAYA_DEFAULTS[st.selectedSport];
+      const nm = {
+        id: 'm'+Date.now(), sport: st.selectedSport, week: st.selectedWeek, day: st.selectedDay, time: '19:45',
+        title: `${st.selectedSport} ${def.label} · ${venue}`, venue, surface: 'Aire libre',
+        mapX: 35 + Math.floor(Math.random()*35), mapY: 38 + Math.floor(Math.random()*35),
+        organizer: st.userName, isUserOrganizer: true, rental: 'Alquiler confirmado (5 €/pers.)', bibs: true,
+        level: 'Pachanga', rules: '60 min · Sin entradas fuertes · 10 min antes', status: 'open', perTeam: def.perTeam,
+        white: [st.userName], navy: [], waitlist: [],
+        chat: [{ id: 'c'+Date.now(), sender: st.userName, isOrg: true, type: 'info', text: '¡Nuevo pin añadido al mapa! Elegid Blanco o Azul.', time: PistaStore.now() }]
+      };
+      st.matches.unshift(nm); PistaStore.save(st); toast('Pista añadida al mapa'); renderRadar(); openDetail(nm.id);
+    });
+    document.getElementById('dt-chat-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('dt-chat-in');
+      const txt = inp.value.trim(); if (!txt || !openId) return;
+      const m = st.matches.find(x => x.id === openId);
+      m.chat.push({ id: 'c'+Date.now(), sender: orgMode ? m.organizer : st.userName, isOrg: orgMode, type: 'info', text: txt, time: PistaStore.now() });
+      inp.value = ''; PistaStore.save(st); renderDetail();
+    });
+
+    renderRadar();
+  </script>
+</body>
+</html>
