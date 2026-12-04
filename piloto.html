@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PistaYa · Piloto Android</title>
+  <link rel="stylesheet" href="themes.css" />
+</head>
+<body data-theme="1">
+  <!-- Barra superior compacta para saltar entre los 6 pilotos -->
+  <div class="switcher-bar" role="navigation" aria-label="Selector de diseño">
+    <a class="sw-hub" href="index.html">← Hub</a>
+    <div class="sw-list" id="sw-list">
+      <a class="sw-btn" data-v="1" href="piloto.html?v=1">1</a>
+      <a class="sw-btn" data-v="2" href="piloto.html?v=2">2</a>
+      <a class="sw-btn" data-v="3" href="piloto.html?v=3">3</a>
+      <a class="sw-btn" data-v="4" href="piloto.html?v=4">4</a>
+      <a class="sw-btn" data-v="5" href="piloto.html?v=5">5</a>
+      <a class="sw-btn" data-v="6" href="piloto.html?v=6">6</a>
+    </div>
+    <span class="sw-name" id="sw-name">Cancha Luminosa</span>
+  </div>
+
+  <div class="phone-shell" role="application" aria-label="PistaYa Piloto Android">
+    <!-- Barra de estado Android -->
+    <div class="status-bar">
+      <span>10:30</span>
+      <div class="status-icons">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21L15.6 16.2C14.6 15.45 13.35 15 12 15C10.65 15 9.4 15.45 8.4 16.2L12 21ZM12 3C7.95 3 4.21 4.34 1.2 6.6L3 9C5.5 7.12 8.62 6 12 6C15.38 6 18.5 7.12 21 9L22.8 6.6C19.79 4.34 16.05 3 12 3ZM12 9C9.3 9 6.81 9.89 4.8 11.4L6.6 13.8C8.1 12.67 9.97 12 12 12C14.03 12 15.9 12.67 17.4 13.8L19.2 11.4C17.19 9.89 14.7 9 12 9Z"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22H22V2L2 22Z"/></svg>
+        <svg width="16" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2H10V4H8.33C7.6 4 7 4.6 7 5.33V20.67C7 21.4 7.6 22 8.33 22H15.67C16.4 22 17 21.4 17 20.67V5.33C17 4.6 16.4 4 15.67 4Z"/></svg>
+      </div>
+    </div>
+
+    <!-- PANTALLA 1: PARTIDOS -->
+    <section id="screen-partidos" class="screen active">
+      <div class="app-header">
+        <h1 class="app-title" id="main-app-title">Partidos</h1>
+        <button class="icon-btn" id="btn-toggle-search" aria-label="Buscar partidos">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+      </div>
+
+      <div class="search-bar-wrap" id="search-bar-wrap">
+        <input type="text" id="search-input" class="search-input" placeholder="Buscar pista, organizador o nivel..." />
+      </div>
+
+      <div class="sport-pills" id="sport-pills"></div>
+
+      <div class="week-toggle">
+        <button class="week-btn active" data-week="0">Esta semana</button>
+        <button class="week-btn" data-week="1">Próxima semana</button>
+      </div>
+
+      <div class="day-strip" id="day-strip"></div>
+
+      <div id="outdoor-summary-slot"></div>
+
+      <div class="scroll-content" id="match-list"></div>
+
+      <button class="fab" id="fab-create" aria-label="Crear partido">+</button>
+    </section>
+
+    <!-- PANTALLA 2: DETALLE DEL PARTIDO -->
+    <section id="screen-detalle" class="screen">
+      <div class="detail-topbar">
+        <button class="icon-btn" id="btn-back" aria-label="Volver">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <div class="detail-title" id="detail-title">Fútbol Sala · Mié 20:30</div>
+        <div id="detail-status-pill"></div>
+      </div>
+
+      <div class="detail-scroll" id="detail-body"></div>
+
+      <form class="chat-input-bar" id="chat-form">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Escribe un mensaje al partido..." autocomplete="off" />
+        <button type="submit" class="chat-send-btn" aria-label="Enviar mensaje">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- PANTALLA 3: MIS PARTIDOS -->
+    <section id="screen-mis-partidos" class="screen">
+      <div class="app-header">
+        <h1 class="app-title">Mis partidos</h1>
+      </div>
+      <div class="scroll-content" id="my-matches-list"></div>
+    </section>
+
+    <!-- PANTALLA 4: CREAR PARTIDO -->
+    <section id="screen-crear" class="screen">
+      <div class="app-header">
+        <h1 class="app-title">Crear partido</h1>
+      </div>
+      <div class="scroll-content">
+        <form id="create-match-form" class="card">
+          <div class="form-group">
+            <label class="form-label" for="c-sport">Deporte</label>
+            <select id="c-sport" class="form-select">
+              <option value="Fútbol Sala">Fútbol Sala (5 vs 5)</option>
+              <option value="Fútbol 7">Fútbol 7 (7 vs 7)</option>
+              <option value="Pádel">Pádel (2 vs 2)</option>
+              <option value="Baloncesto">Baloncesto (5 vs 5)</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="c-week">Semana</label>
+              <select id="c-week" class="form-select">
+                <option value="0">Esta semana</option>
+                <option value="1">Próxima semana</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-day">Día</label>
+              <select id="c-day" class="form-select">
+                <option value="0">Lunes</option>
+                <option value="1">Martes</option>
+                <option value="2" selected>Miércoles</option>
+                <option value="3">Jueves</option>
+                <option value="4">Viernes</option>
+                <option value="5">Sábado</option>
+                <option value="6">Domingo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="c-time">Hora</label>
+              <input type="time" id="c-time" class="form-input" value="20:00" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-surface">Tipo de pista</label>
+              <select id="c-surface" class="form-select">
+                <option value="Aire libre">Aire libre</option>
+                <option value="Pista cubierta">Pista cubierta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="c-venue">Ubicación / Cancha</label>
+            <input type="text" id="c-venue" class="form-input" placeholder="Ej. Polideportivo Norte, Pista 2" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nivel del partido</label>
+            <div class="chip-group" id="c-level-chips">
+              <button type="button" class="choice-chip selected" data-level="Pachanga">Pachanga</button>
+              <button type="button" class="choice-chip" data-level="Medio">Medio</button>
+              <button type="button" class="choice-chip" data-level="Intenso">Intenso</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="c-rental">Alquiler de cancha (gestionado por ti)</label>
+            <input type="text" id="c-rental" class="form-input" value="Alquiler confirmado (5 €/pers.)" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="c-rules">Reglas del partido</label>
+            <textarea id="c-rules" class="form-textarea" rows="2">60 min · Sin entradas fuertes · Puntualidad 10 min antes</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tu equipación inicial</label>
+            <div class="chip-group" id="c-team-chips">
+              <button type="button" class="choice-chip selected" data-team="white">Equipo Blanco</button>
+              <button type="button" class="choice-chip" data-team="navy">Equipo Azul Oscuro</button>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="c-bibs" checked />
+            <span>Llevo petos de reserva por si alguien se olvida</span>
+          </label>
+
+          <button type="submit" class="btn-primary-full">Publicar partido</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PANTALLA 5: PERFIL -->
+    <section id="screen-perfil" class="screen">
+      <div class="app-header">
+        <h1 class="app-title">Perfil</h1>
+      </div>
+      <div class="scroll-content">
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label" for="p-name">Tu nombre en los partidos</label>
+            <input type="text" id="p-name" class="form-input" value="Álex" />
+          </div>
+          <p class="info-line" style="margin-bottom: 12px;">
+            Al unirte a un partido elegirás <strong>Equipo Blanco</strong> o <strong>Equipo Azul Oscuro</strong> para ir conjuntado desde casa.
+          </p>
+          <button type="button" class="btn-primary-full" id="btn-save-profile">Guardar nombre</button>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">Piloto interactivo PistaYa</div>
+          <p class="info-line" style="margin-bottom: 12px;">
+            Todos los cambios se comparten entre los 6 diseños para que puedas comparar cómo queda el mismo partido en cada estilo.
+          </p>
+          <button type="button" class="btn-secondary-full" id="btn-reset-demo">Reiniciar datos de prueba</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de navegación inferior -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-tab="partidos">
+        <span class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </span>
+        <span>Partidos</span>
+      </button>
+      <button class="nav-item" data-tab="mis-partidos">
+        <span class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="nav-badge" id="my-count-badge" style="display:none;">0</span>
+        <span>Mis partidos</span>
+      </button>
+      <button class="nav-item" data-tab="crear">
+        <span class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        </span>
+        <span>Crear</span>
+      </button>
+      <button class="nav-item" data-tab="perfil">
+        <span class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <span>Perfil</span>
+      </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
